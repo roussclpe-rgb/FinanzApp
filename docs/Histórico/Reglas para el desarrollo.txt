@@ -1,0 +1,46 @@
+# Reglas para el desarrollo
+
+- No implementar funcionalidades que no hayan sido solicitadas.
+- No sobreingenierizar el proyecto.
+- Priorizar siempre la simplicidad sobre la complejidad.
+- Antes de modificar una interfaz existente, justificar por qué el cambio mejora la experiencia del usuario.
+- Mantener coherencia visual en toda la aplicación.
+- No agregar más opciones en una pantalla de las estrictamente necesarias.
+- Pensar siempre en la experiencia móvil y de escritorio desde el inicio (responsive + PWA).
+- Todo cambio debe mantener la filosofía "Menos es más".
+
+Regla de navegación
+
+Una nueva pantalla solo puede crearse cuando responda una pregunta diferente a las existentes.
+
+No crear una pantalla únicamente para una acción.
+
+Las acciones deben resolverse mediante:
+
+- Drawer
+- Popover
+- Menú contextual
+- Modal
+
+Solo crear una nueva pantalla cuando represente un nuevo contexto de trabajo.
+
+Las tarjetas de navegación representan contextos de trabajo, no acciones.
+
+Una tarjeta existe únicamente cuando conduce a un módulo completo del sistema.
+
+Las acciones frecuentes (registrar ingreso, registrar gasto, editar, eliminar, etc.) nunca se representan mediante tarjetas; se resuelven mediante botones, drawers, popovers o menús contextuales.
+
+Cada pantalla debe diseñarse considerando primero cuál es la acción principal que el usuario realizará desde un teléfono y cuál desde una computadora. La interfaz será responsive, pero el objetivo no es que ambas experiencias sean idénticas, sino que cada dispositivo facilite el uso más habitual sin perder coherencia entre sí.
+
+- En escritorio, el ancho de la pantalla debe aprovecharse para reducir la necesidad de desplazamiento vertical y mantener visibles la información esencial y las acciones principales siempre que sea razonablemente posible.
+- En dispositivos móviles, la prioridad es la rapidez de consulta y registro, manteniendo la misma jerarquía funcional aunque la distribución cambie.
+
+Las pantallas utilizarán el ancho disponible para reducir desplazamientos verticales siempre que ello no altere la jerarquía de lectura ni incremente la complejidad visual.
+
+Principio de trazabilidad
+
+Toda modificación futura que afecte información financiera deberá preservar el historial de lo ocurrido.
+
+El sistema privilegiará la trazabilidad sobre la modificación directa de datos históricos.
+
+Las estrategias concretas de corrección (anulación, reversión, reemplazo u otras) se definirán cuando se diseñe el flujo correspondiente.

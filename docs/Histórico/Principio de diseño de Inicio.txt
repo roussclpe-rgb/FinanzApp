@@ -1,0 +1,27 @@
+Principio de diseño de Inicio
+
+Inicio debe poder entenderse en menos de cinco segundos.
+
+Al abrir la aplicación, el usuario debe identificar inmediatamente:
+
+- Cuánto dinero tiene.
+- Cómo registrar un ingreso.
+- Cómo registrar un gasto.
+- Cómo ir a Cuentas.
+- Cómo ir a Movimientos.
+
+Si cualquier elemento no ayuda a responder una de esas cinco acciones, no pertenece a Inicio.
+
+Mi preferencia es que, siempre que sea posible, el objetivo principal de una pantalla pueda cumplirse sin necesidad de hacer scroll en una resolución estándar de escritorio.
+
+Prefiero aprovechar el espacio horizontal antes que crear una composición excesivamente vertical.
+
+Esto no significa llenar la pantalla de información, sino distribuir mejor los bloques para que todo lo importante esté visible desde el primer momento.
+
+El scroll debe reservarse para contenido naturalmente largo, como listas, tablas o historiales, y no para acceder a las acciones principales de un módulo.
+
+Revisa la alternativa seleccionada teniendo en cuenta este nuevo principio y ajústala si lo consideras necesario, sin modificar la filosofía "Menos es más" ni la jerarquía de la información.
+
+Cuando termines, espera mi aprobación.
+
+En escritorio, el área de trabajo utilizará el espacio horizontal disponible para reducir desplazamientos verticales. El contenido no estará limitado por un ancho máximo fijo, salvo que una pantalla concreta lo requiera por razones de legibilidad.

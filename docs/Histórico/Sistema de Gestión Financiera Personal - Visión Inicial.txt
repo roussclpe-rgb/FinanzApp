@@ -1,0 +1,337 @@
+Sistema de Gestión Financiera Personal - Visión Inicial
+
+## Objetivo
+
+Desarrollar un sistema de gestión financiera personal que sea extremadamente simple, intuitivo y agradable de usar.
+
+El objetivo no es crear un ERP desde el inicio, sino una herramienta que utilizaré todos los días.
+
+La evolución del sistema será guiada por el uso real.
+
+**Filosofía principal:**
+
+> Menos es más.
+
+No agregar funcionalidades hasta que exista una necesidad real.
+
+---
+
+# Visión del producto
+
+El sistema comenzará siendo para uso personal.
+
+La arquitectura debe diseñarse desde el inicio para que en el futuro pueda convertirse en un producto SaaS comercial sin tener que reconstruirlo.
+
+Debe soportar múltiples usuarios, aunque inicialmente solo exista uno.
+
+---
+
+# Tecnologías
+
+* React
+* Vite
+* Node.js
+* Express
+* PostgreSQL
+* PWA (Progressive Web App)
+
+El sistema deberá funcionar desde:
+
+* Computadora
+* Celular
+
+Ambos utilizando la misma base de datos y sincronización en tiempo real.
+
+No desarrollar aplicaciones Android/iOS independientes en esta etapa.
+
+---
+
+# Filosofía UX
+
+Inspiración principal:
+
+* TickTick
+* VS Code (solo para el comportamiento de la barra lateral)
+
+No copiar el diseño.
+
+Copiar la experiencia de uso:
+
+* Interfaz limpia.
+* Mucho espacio en blanco.
+* Muy pocos elementos visibles.
+* Navegación rápida.
+* Formularios pequeños.
+* Información progresiva (mostrar solo cuando el usuario la solicite).
+
+---
+
+# Filosofía de navegación
+
+Cada pantalla debe responder una sola pregunta.
+
+Inicio
+
+> ¿Cuánto dinero tengo?
+
+Cuentas
+
+> ¿Dónde está mi dinero?
+
+Movimientos
+
+> ¿Qué pasó con mi dinero?
+
+No mezclar funcionalidades entre pantallas.
+
+---
+
+# MVP (Versión 1)
+
+Solo existirán tres módulos.
+
+* Inicio
+* Cuentas
+* Movimientos
+
+No desarrollar todavía:
+
+* Reportes
+* Presupuestos
+* Metas
+* Deudas
+* Calendario
+* Estadísticas
+* Inversiones
+* Automatizaciones
+
+---
+
+# Pantalla Inicio
+
+Debe ser la pantalla principal.
+
+Debe mostrar únicamente la información necesaria.
+
+## Tarjeta principal
+
+Elemento protagonista.
+
+```text
+Mi dinero
+
+S/ 8,452.30
+```
+
+Este será el dato más importante de toda la aplicación.
+
+---
+
+## Hover sobre la tarjeta
+
+Al pasar el mouse deberá aparecer un popover.
+
+No abrir otra pantalla.
+
+No abrir un modal.
+
+Ejemplo:
+
+```text
+Personal
+
+Ahorros
+
+DL8
+
+Otros
+
+Total
+```
+
+Solo mostrar el desglose.
+
+---
+
+## Acciones rápidas
+
+Mostrar únicamente dos botones.
+
+* Registrar ingreso
+* Registrar gasto
+
+No usar un botón llamado "Nuevo movimiento".
+
+---
+
+## Accesos rápidos
+
+No mostrar listas de información.
+
+Solo tarjetas para navegar.
+
+Ejemplo:
+
+* Cuentas
+* Movimientos
+
+---
+
+# Movimientos
+
+No mostrar movimientos recientes en Inicio.
+
+La tarjeta "Movimientos" solo mostrará información resumida.
+
+Al hacer clic se abrirá el historial.
+
+---
+
+# Registro de movimientos
+
+Inicialmente solo existirán dos operaciones.
+
+Ingreso
+
+Campos:
+
+* Monto
+* Cuenta
+* Descripción
+
+Gasto
+
+Campos:
+
+* Monto
+* Cuenta
+* Categoría
+* Descripción
+
+Mantener los formularios lo más pequeños posible.
+
+---
+
+# Barra lateral
+
+Siempre visible.
+
+Nunca eliminarla.
+
+Versión inicial:
+
+* Inicio
+* Cuentas
+* Movimientos
+* Configuración
+
+No agregar opciones vacías.
+
+---
+
+# Barra lateral inteligente
+
+Debe tener dos modos.
+
+## Fija
+
+Siempre expandida.
+
+## Automática
+
+Contraída.
+
+Al pasar el mouse se expande.
+
+Al retirar el mouse se contrae.
+
+En la parte inferior agregar una opción para cambiar entre ambos modos.
+
+Guardar la preferencia del usuario.
+
+---
+
+# Diseño
+
+La aplicación debe sentirse más cercana a TickTick que a un software contable.
+
+Priorizar:
+
+* Espacio en blanco
+* Simplicidad
+* Tipografía limpia
+* Pocas tarjetas
+* Muy pocos colores
+* Iconografía simple
+* Animaciones suaves
+
+Evitar dashboards llenos de gráficos.
+
+---
+
+# Arquitectura
+
+Aunque visualmente sea un sistema pequeño, la arquitectura debe estar preparada para crecer.
+
+Desde el inicio considerar:
+
+* Usuarios
+* Espacios financieros
+* Cuentas
+* Movimientos
+* Configuración por usuario
+
+---
+
+# Espacios financieros
+
+No asumir que todos los usuarios tendrán la misma organización.
+
+Ejemplo personal:
+
+* Personal
+* Ahorros
+* DL8
+
+Otro usuario podrá crear los suyos.
+
+---
+
+# Escalabilidad
+
+Diseñar pensando en un SaaS.
+
+Todavía no implementar:
+
+* Planes
+* Suscripciones
+* Facturación
+* Roles avanzados
+* Administración
+
+Solo dejar la arquitectura preparada.
+
+---
+
+# Regla de desarrollo
+
+Antes de agregar cualquier nueva funcionalidad preguntarse:
+
+> ¿Esta función resuelve un problema que ya tengo usando el sistema?
+
+Si la respuesta es **no**, no implementarla todavía.
+
+---
+
+# Principios del proyecto
+
+1. Menos es más.
+2. Una pantalla = una función principal.
+3. No mostrar información que el usuario no pidió.
+4. Los detalles deben aparecer solo cuando sean necesarios.
+5. Mantener la navegación consistente.
+6. Cada nueva función debe ahorrar tiempo al usuario.
+7. La interfaz debe ser tan intuitiva que no necesite explicación.
+8. Priorizar la experiencia del usuario sobre la cantidad de funcionalidades.
+9. Construir primero el producto para mí y, cuando esté validado, convertirlo en un producto para otras personas.
+

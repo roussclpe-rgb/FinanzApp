@@ -1,0 +1,75 @@
+import { useState } from 'react'
+import { ArrowLeft, Plus } from 'lucide-react'
+import { ContextualHelp } from './ContextualHelp.jsx'
+import { contextualHelp } from '../content/contextualHelp.js'
+import { projectInvestment } from '../domain/investmentProjection.js'
+
+const currency = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' })
+const cents = (value) => /^\d+(\.\d{1,2})?$/.test(value.trim().replace(',', '.')) ? Math.round(Number(value.trim().replace(',', '.')) * 100) : null
+const today = () => new Date().toISOString().slice(0, 10)
+const labels = { active: 'Activa', partial: 'Capital parcialmente recuperado', 'capital-recovered': 'Capital recuperado', 'closed-profit': 'Cerrada con ganancia', 'closed-loss': 'Cerrada con pérdida', archived: 'Archivada' }
+
+export function InvestmentsPage({ spaces, accounts, persons, investments, investmentRecoveries, onCreate, onRecover, onCancelRecovery, onClose, onMove, onEdit, onDelete }) {
+  const [mode, setMode] = useState(null), [selected, setSelected] = useState(null), [error, setError] = useState('')
+  const activeSpaces = spaces.filter((space) => !space.archivedAt)
+  const activePersons = persons.filter((person) => !person.archivedAt)
+  const rows = investments.map((investment) => projectInvestment(investment, investmentRecoveries.filter((recovery) => recovery.investmentId === investment.id)))
+  const row = selected?.investment && rows.find((item) => item.id === selected.investment.id)
+  const form = selected?.form || {}
+  const recoveries = row ? investmentRecoveries.filter((item) => item.investmentId === row.id) : []
+  const setForm = (changes) => setSelected((current) => ({ ...current, form: { ...current.form, ...changes } }))
+  const openNew = () => { const first = activePersons[0]; setError(''); setMode('new'); setSelected({ form: { type: 'new', name: '', spaceId: activeSpaces[0]?.id || '', date: today(), note: '', participants: first ? [{ personId: first.id, amount: '', share: '100', originAccountId: '' }] : [] } }) }
+  const updateParticipant = (index, changes) => setForm({ participants: form.participants.map((item, itemIndex) => itemIndex === index ? { ...item, ...changes } : item) })
+  const detail = (investment) => { setError(''); setMode('detail'); setSelected({ investment }) }
+  const submit = async (event) => {
+    event.preventDefault(); let result
+    if (mode === 'new') {
+      const participants = form.participants.map((participant) => ({ personId: participant.personId, contributedAmount: cents(participant.amount), profitSharePercentage: Math.round(Number(participant.share) * 100), ...(form.type === 'new' ? { originAccountId: participant.originAccountId } : {}) }))
+      if (!form.name.trim() || !participants.length || participants.some((item) => !item.contributedAmount || !Number.isSafeInteger(item.profitSharePercentage))) return setError('Completa el nombre, aportes y reparto de ganancias.')
+      result = await onCreate({ ...form, date: new Date(`${form.date}T12:00:00`).toISOString(), participants, historicalCapitalRecoveredCents: 0, historicalProfitCents: 0 })
+    }
+    if (mode === 'edit') result = await onEdit({ investmentId: row.id, name: form.name, date: new Date(`${form.date}T12:00:00`).toISOString(), note: form.note, ...(form.shares ? { profitSharePercentages: form.shares.map((value) => Math.round(Number(value) * 100)) } : {}) })
+    if (mode === 'move') result = await onMove({ investmentId: row.id, spaceId: form.spaceId })
+    if (mode === 'recover') { const amountCents = cents(form.amount), capitalAmountCents = cents(form.capital); if (!amountCents || capitalAmountCents === null) return setError('Completa los importes.'); result = await onRecover({ investmentId: row.id, date: new Date(`${form.date}T12:00:00`).toISOString(), amountCents, capitalAmountCents, profitAmountCents: amountCents - capitalAmountCents, destinationAccountId: form.destinationAccountId, alreadyRegisteredInAccount: form.alreadyRegisteredInAccount, note: form.note }) }
+    if (result?.ok) { setMode(null); setSelected(null) } else if (result) setError(result.message)
+  }
+  const remove = async () => { if (!window.confirm('Esta inversión no tiene actividad financiera y se eliminará definitivamente. Esta acción no se puede deshacer.')) return; const result = await onDelete({ investmentId: row.id }); if (result.ok) { setMode(null); setSelected(null) } else setError(result.message) }
+  const openEdit = () => { setError(''); setMode('edit'); setSelected({ investment: row, form: { name: row.name, date: row.date.slice(0, 10), note: row.note, shares: recoveries.length ? null : row.participants.map((participant) => String(participant.profitSharePercentage / 100)) } }) }
+  const drawer = () => {
+    if (!mode || mode === 'detail') return null
+    const title = mode === 'new' ? 'Nueva inversión' : mode === 'edit' ? 'Editar inversión' : mode === 'recover' ? 'Registrar recuperación' : 'Mover inversión'
+    return <aside className="drawer" role="dialog" aria-modal="true"><div className="drawer-head"><h2>{title}</h2></div>
+<form onSubmit={submit}><div className="form-body">{mode === 'new' && <><label>Tipo<select value={form.type} onChange={(event) => setForm({ type: event.target.value })}><option value="new">Inversión nueva</option><option value="old">Inversión antigua</option></select></label>
+<label>Nombre<input autoFocus value={form.name} onChange={(event) => setForm({ name: event.target.value })}/></label>
+<label>Espacio administrativo<select value={form.spaceId} onChange={(event) => setForm({ spaceId: event.target.value })}>{activeSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}</select><small className="field-help">Solo organiza dónde verás la inversión. La propiedad depende de los participantes y sus aportes.</small></label>
+<label>Fecha<input type="date" value={form.date} onChange={(event) => setForm({ date: event.target.value })}/></label><h3>Participantes</h3>{form.participants.map((participant, index) => <div key={index} className="person-balance-card"><label>Persona<select value={participant.personId} onChange={(event) => updateParticipant(index, { personId: event.target.value })}>{activePersons.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
+<label>Aporte<input inputMode="decimal" value={participant.amount} onChange={(event) => updateParticipant(index, { amount: event.target.value })}/></label>
+<label>% de ganancias<input type="number" min="0" max="100" step="0.01" value={participant.share} onChange={(event) => updateParticipant(index, { share: event.target.value })}/></label>{form.type === 'new' && <label>Cuenta de origen<select value={participant.originAccountId} onChange={(event) => updateParticipant(index, { originAccountId: event.target.value })}><option value="">Selecciona una cuenta</option>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>}</div>)}<button type="button" className="secondary" onClick={() => setForm({ participants: [...form.participants, { personId: activePersons[0]?.id || '', amount: '', share: '0', originAccountId: '' }] })}>Agregar participante</button><label>Nota <span className="optional">Opcional</span><input value={form.note} onChange={(event) => setForm({ note: event.target.value })}/></label></>}{mode === 'edit' && <><label>Nombre<input autoFocus value={form.name} onChange={(event) => setForm({ name: event.target.value })}/></label>
+<label>Fecha<input type="date" value={form.date} onChange={(event) => setForm({ date: event.target.value })}/></label>
+<label>Nota <span className="optional">Opcional</span><input value={form.note} onChange={(event) => setForm({ note: event.target.value })}/></label>{form.shares ? <><h3>Reparto de ganancias</h3>{row.participants.map((participant, index) => <label key={participant.personId}>{persons.find((person) => person.id === participant.personId)?.name || 'Participante'} (%)<input type="number" min="0" max="100" step="0.01" value={form.shares[index]} onChange={(event) => setForm({ shares: form.shares.map((share, shareIndex) => shareIndex === index ? event.target.value : share) })}/></label>)}</> : <small className="field-help">El reparto está bloqueado porque ya existen recuperaciones.</small>}</>}{mode === 'move' && <label>Nuevo espacio<select value={form.spaceId} onChange={(event) => setForm({ spaceId: event.target.value })}>{activeSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}</select></label>}{mode === 'recover' && <><label>Cuenta receptora<select value={form.destinationAccountId} onChange={(event) => setForm({ destinationAccountId: event.target.value })}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
+{row.type === 'old' && <label><input type="checkbox" checked={Boolean(form.alreadyRegisteredInAccount)} onChange={(event) => setForm({ alreadyRegisteredInAccount: event.target.checked })}/>El dinero ya está registrado en la cuenta</label>}
+<label>Total recibido<input inputMode="decimal" value={form.amount} onChange={(event) => setForm({ amount: event.target.value })}/></label>
+<label>Capital recuperado<input inputMode="decimal" value={form.capital} onChange={(event) => setForm({ capital: event.target.value })}/></label>
+<label>Fecha<input type="date" value={form.date} onChange={(event) => setForm({ date: event.target.value })}/></label></>}{error && <span className="field-error">{error}</span>}</div>
+<div className="drawer-actions"><button type="button" className="secondary" onClick={() => { setMode(null); setSelected(null) }}>Cancelar</button><button className="primary">Guardar</button></div>
+</form></aside>
+  }
+  if (row && mode === 'detail') return <section className="content movements-page loans-page"><button className="create-space" onClick={() => { setMode(null); setSelected(null) }}><ArrowLeft size={16}/>Volver a inversiones</button><div className="page-heading"><div><h1>{row.name}</h1><p>{labels[row.status]}</p></div>
+<div className="loans-actions"><button className="secondary" onClick={openEdit}>Editar inversión</button><button className="secondary" onClick={() => { setMode('move'); setSelected({ investment: row, form: { spaceId: row.spaceId } }) }}>Mover</button>{!row.closedAt && <button className="secondary" onClick={async () => { const result = await onClose({ investmentId: row.id }); if (!result.ok) setError(result.message) }}>Cerrar inversión</button>}{row.type === 'old' && !row.closedAt && !recoveries.length ? <button className="danger" onClick={remove}>Eliminar inversión</button> : <small className="field-help">Esta inversión conserva historial y no puede eliminarse.</small>}</div>
+</div><section className="loan-total"><span>Capital inicial</span><strong>{currency.format(row.capitalInitialCents / 100)}</strong><small>Recuperado {currency.format(row.capitalRecoveredCents / 100)} · Pendiente {currency.format(row.capitalPendingCents / 100)} · Ganancia/pérdida {currency.format((row.profitCents - row.lossCents) / 100)}</small></section>{!row.closedAt && <button className="primary" onClick={() => { setMode('recover'); setSelected({ investment: row, form: { date: today(), amount: '', capital: '', destinationAccountId: accounts[0]?.id || '', note: '' } }) }}><Plus size={16}/>Registrar recuperación</button>}<h2 className="loan-history-title">Participantes</h2><div className="loan-list">{row.participants.map((participant) => <article key={participant.personId}><div><b>{persons.find((person) => person.id === participant.personId)?.name || 'Persona histórica'}</b>
+<span>Aporte {currency.format(participant.contributedAmount / 100)} · Ganancias {participant.profitSharePercentage / 100}%</span>
+</div>
+</article>)}</div>
+<h2 className="loan-history-title">Recuperaciones</h2>{recoveries.length ? <div className="loan-list">{recoveries.map((recovery) => <article key={recovery.id} className={recovery.cancelledAt ? 'voided' : ''}><div><b>{recovery.cancelledAt ? 'Recuperación anulada' : 'Recuperación'}</b>
+<span>Capital {currency.format(recovery.capitalAmount / 100)} · Ganancia {currency.format(recovery.profitAmount / 100)}</span>
+</div>
+<div><strong>{currency.format(recovery.amount / 100)}</strong>{!recovery.cancelledAt && <button className="void-link" onClick={async () => { const result = await onCancelRecovery({ recoveryId: recovery.id }); if (!result.ok) setError(result.message) }}>Anular recuperación</button>}</div>
+</article>)}</div> : <p className="accounts-feedback">Aún no hay recuperaciones.</p>}{error && <p className="field-error">{error}</p>}{drawer()}</section>
+  return <section className="content movements-page loans-page"><div className="page-heading"><div><h1>Inversiones</h1><div className="page-help-copy"><p>Controla el capital que invertiste, cuánto has recuperado y las ganancias o pérdidas obtenidas.</p><ContextualHelp content={contextualHelp.investment}/></div>
+</div><button className="primary" onClick={openNew}><Plus size={16}/>Nueva inversión</button></div>
+{rows.length ? <div className="investment-cards">{rows.map((investment) => { const recoveredPercent = investment.capitalInitialCents ? investment.capitalRecoveredCents / investment.capitalInitialCents * 100 : 0; return <article className="investment-card" key={investment.id}>
+<header className="investment-card-head"><div><h2>{investment.name}</h2><span>{investment.participants.length} {investment.participants.length === 1 ? "participante" : "participantes"}</span></div><span className="investment-status">{labels[investment.status]}</span></header>
+<div className="investment-summary"><div><span>Capital pendiente</span><strong>{currency.format(investment.capitalPendingCents / 100)}</strong></div><div><span>Recuperado</span><strong>{currency.format(investment.capitalRecoveredCents / 100)}</strong></div><div><span>Ganancia</span><strong>{currency.format((investment.profitCents - investment.lossCents) / 100)}</strong></div></div>
+<div className="investment-progress"><div><span>Capital inicial {currency.format(investment.capitalInitialCents / 100)}</span><span>{recoveredPercent.toFixed(1)}% recuperado</span></div><i><b style={{ width: `${Math.min(100, recoveredPercent)}%` }}/></i></div>
+<div className="investment-card-actions"><button className="secondary" onClick={() => detail(investment)}>Ver detalle</button>{!investment.closedAt && <button className="secondary" onClick={() => { setMode("recover"); setSelected({ investment, form: { date: today(), amount: "", capital: "", destinationAccountId: accounts[0]?.id || "", note: "" } }) }}>Registrar recuperación</button>}</div></article> })}</div> : <section className="empty-section"><h2>Aún no tienes inversiones</h2><p>Registra una inversión para controlar cuánto capital aportaste, cuánto has recuperado y las ganancias o pérdidas obtenidas.</p><button className="primary" onClick={openNew}>Registrar primera inversión</button></section>}{drawer()}</section>
+}

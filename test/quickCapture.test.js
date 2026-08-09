@@ -1,0 +1,7 @@
+import 'fake-indexeddb/auto'
+import assert from 'node:assert/strict'
+import test, { afterEach } from 'node:test'
+import { classifyMovement, createAccount, getHomeFinanceData, initializeFinanceData, registerQuickMovement } from '../src/services/financeService.js'
+import { accountBalanceCents } from '../src/domain/balanceCalculations.js'
+const clear = () => new Promise((resolve, reject) => { const r = indexedDB.deleteDatabase('finanzapp'); r.onsuccess = resolve; r.onerror = () => reject(r.error) }); afterEach(clear)
+test('captura rápida afecta saldo y se clasifica sin duplicar efecto', async () => { await initializeFinanceData(); let data = await getHomeFinanceData(), spaceId = data.spaces[0].id; await createAccount({ spaceId, name: 'Yape', initialBalanceCents: 10000 }); data = await getHomeFinanceData(); const account = data.accounts.find((a) => a.name === 'Yape'); await registerQuickMovement({ accountId: account.id, type: 'expense', amountCents: 4800, concept: 'almuerzo', occurredAt: new Date().toISOString() }); data = await getHomeFinanceData(); const movement = data.movements[0]; assert.equal(movement.classificationStatus, 'pending'); assert.equal(movement.category, null); assert.equal(accountBalanceCents(account, data.movements), 5200); await classifyMovement({ movementId: movement.id, category: 'Alimentación' }); data = await getHomeFinanceData(); assert.equal(data.movements[0].id, movement.id); assert.equal(data.movements[0].classificationStatus, undefined); assert.equal(accountBalanceCents(account, data.movements), 5200) })

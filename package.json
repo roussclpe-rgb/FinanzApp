@@ -1,0 +1,9 @@
+{
+  "name": "finanzapp-prototype",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview", "test": "node --test test/balanceCalculations.test.js test/financePersistence.test.js test/initialBalanceProjection.test.js test/initialBalancePersistence.test.js test/movementHistory.test.js test/movementProjection.test.js test/movementCorrectionPersistence.test.js test/transferPersistence.test.js test/transferHistory.test.js test/backupRestore.test.js test/backupMigration.test.js test/netWorthProjection.test.js", "lint": "eslint src test" },
+  "dependencies": { "@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest", "lucide-react": "latest" },
+  "devDependencies": { "eslint": "latest", "fake-indexeddb": "latest" }
+}

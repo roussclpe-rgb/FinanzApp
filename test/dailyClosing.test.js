@@ -1,0 +1,6 @@
+import 'fake-indexeddb/auto'
+import assert from 'node:assert/strict'
+import test, { afterEach } from 'node:test'
+import { confirmDailyClosing, createAccount, getHomeFinanceData, initializeFinanceData } from '../src/services/financeService.js'
+const clear = () => new Promise((resolve, reject) => { const r = indexedDB.deleteDatabase('finanzapp'); r.onsuccess = resolve; r.onerror = () => reject(r.error) }); afterEach(clear)
+test('guarda snapshot conciliado y bloquea diferencias', async () => { await initializeFinanceData(); let data = await getHomeFinanceData(); await createAccount({ spaceId: data.spaces[0].id, name: 'Caja', initialBalanceCents: 1000 }); data = await getHomeFinanceData(); const account = data.accounts.find((a) => a.name === 'Caja'); await assert.rejects(() => confirmDailyClosing({ date: '2026-08-08', snapshots: [{ accountId: account.id, calculatedCents: 1000, actualCents: 999 }] }), /coincidir/); await confirmDailyClosing({ date: '2026-08-08', snapshots: [{ accountId: account.id, calculatedCents: 1000, actualCents: 1000 }] }); data = await getHomeFinanceData(); assert.equal(data.dailyClosings.length, 1); assert.equal(data.dailyClosings[0].snapshots[0].differenceCents, 0) })

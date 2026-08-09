@@ -1,0 +1,305 @@
+Visión del Proyecto
+
+Este proyecto comenzará como una aplicación para gestionar mis finanzas personales, pero desde el inicio debe construirse con una arquitectura que permita convertirla en un SaaS para múltiples usuarios sin tener que rehacer el sistema.
+
+El crecimiento será iterativo. No quiero desarrollar un ERP completo desde el inicio. Cada nueva función deberá responder a una necesidad real detectada durante el uso diario.
+
+La filosofía del proyecto es:
+
+> **Menos es más.**
+
+Si una función no aporta valor inmediato al usuario, no debe existir todavía.
+
+---
+
+# Inspiración
+
+La experiencia de usuario debe inspirarse en **TickTick** y la interacción del menú lateral en **VS Code**.
+
+No copiar el diseño, sino la filosofía:
+
+* Interfaz limpia.
+* Mucho espacio en blanco.
+* Navegación simple.
+* Muy pocos clics.
+* Mostrar solo la información necesaria.
+* Todo debe sentirse rápido e intuitivo.
+
+---
+
+# Tecnología
+
+El proyecto será una **PWA (Progressive Web App)**.
+
+Objetivos:
+
+* Un solo código para computadora y celular.
+* Instalable como aplicación.
+* Sincronización automática entre dispositivos.
+* Responsive.
+* Base de datos central.
+* Preparado para convertirse en aplicación móvil nativa en el futuro si es necesario.
+
+---
+
+# Filosofía UX
+
+El usuario nunca debe sentir que está usando un software contable.
+
+Debe sentir que simplemente está registrando algo.
+
+Cada pantalla debe responder una sola pregunta.
+
+Inicio → ¿Cuánto dinero tengo?
+
+Cuentas → ¿Dónde está mi dinero?
+
+Movimientos → ¿Qué pasó con mi dinero?
+
+No mezclar objetivos dentro de una misma pantalla.
+
+---
+
+# Navegación
+
+Siempre existirá una barra lateral.
+
+Versión inicial:
+
+* Inicio
+* Cuentas
+* Movimientos
+* Configuración
+
+No agregar módulos que todavía no existen.
+
+La barra lateral tendrá dos modos:
+
+* Fija.
+* Automática (se expande al pasar el mouse).
+
+El usuario podrá elegir el modo y la preferencia quedará guardada.
+
+---
+
+# Pantalla Inicio
+
+Debe ser extremadamente simple.
+
+Elemento principal:
+
+**Mi dinero**
+
+Ejemplo:
+
+```
+Mi dinero
+
+S/ 8,452.30
+```
+
+Este será el elemento más importante de toda la aplicación.
+
+---
+
+## Desglose del dinero
+
+Al pasar el mouse sobre la tarjeta debe aparecer un popover.
+
+No abrir otra pantalla.
+
+No abrir un modal.
+
+Mostrar solamente el desglose.
+
+Ejemplo:
+
+```
+Personal
+
+Ahorros
+
+DL8
+
+Total
+```
+
+Al retirar el mouse desaparece.
+
+---
+
+# Acciones principales
+
+Solo existirán dos acciones visibles.
+
+* Registrar ingreso
+* Registrar gasto
+
+No utilizar nombres como:
+
+* Nueva transacción
+* Nuevo movimiento
+* Nueva operación
+
+El lenguaje debe ser natural.
+
+---
+
+# Accesos rápidos
+
+No mostrar movimientos recientes en Inicio.
+
+Solo mostrar tarjetas para ingresar a otros módulos.
+
+Ejemplo:
+
+* Cuentas
+* Movimientos
+
+Los movimientos solo se mostrarán cuando el usuario ingrese al módulo correspondiente.
+
+---
+
+# Registrar ingreso / gasto
+
+Al hacer clic no cambiar de pantalla.
+
+No abrir un modal centrado.
+
+Abrir un **Drawer (panel lateral)**.
+
+El contenido principal debe permanecer visible.
+
+El usuario nunca debe perder el contexto.
+
+---
+
+# Formularios
+
+Ingreso:
+
+* Monto
+* Cuenta
+* Descripción
+
+Gasto:
+
+* Monto
+* Cuenta
+* Categoría
+* Descripción
+
+No agregar más campos mientras no sean necesarios.
+
+---
+
+# Guardar
+
+Al guardar:
+
+* Cerrar el Drawer.
+* Actualizar automáticamente el saldo.
+* Mostrar una pequeña notificación temporal.
+
+No mostrar ventanas de confirmación innecesarias.
+
+---
+
+# Cancelar
+
+Si el formulario está vacío:
+
+Cerrar inmediatamente.
+
+Si existe información escrita:
+
+Preguntar antes de descartarla.
+
+---
+
+# Filosofía de interacción
+
+Evitar navegar constantemente entre pantallas.
+
+Preferir:
+
+* Drawers.
+* Popovers.
+* Tooltips.
+* Cambios de contenido.
+
+No romper el flujo del usuario.
+
+---
+
+# Filosofía de crecimiento
+
+No desarrollar funcionalidades porque "algún día podrían servir".
+
+Primero usar el sistema.
+
+Cuando aparezca una necesidad repetitiva, recién diseñar esa funcionalidad.
+
+El desarrollo siempre seguirá este ciclo:
+
+```
+Usar
+
+↓
+
+Detectar necesidad
+
+↓
+
+Diseñar
+
+↓
+
+Implementar
+
+↓
+
+Volver a usar
+```
+
+---
+
+# Arquitectura
+
+Aunque la interfaz sea minimalista, la arquitectura debe estar preparada para crecer.
+
+Desde el inicio considerar:
+
+* Usuarios.
+* Espacios financieros.
+* Cuentas.
+* Movimientos.
+* Configuración por usuario.
+* Sincronización en la nube.
+
+No implementar todavía:
+
+* Suscripciones.
+* Planes.
+* Facturación.
+* Roles avanzados.
+* Funciones empresariales.
+
+Solo dejar la arquitectura preparada.
+
+---
+
+# Principios del proyecto
+
+1. Menos es más.
+2. Una pantalla = un objetivo.
+3. No mostrar información que el usuario no pidió.
+4. Mostrar detalles solo cuando sean necesarios.
+5. La navegación debe ser consistente.
+6. Registrar información debe tomar pocos segundos.
+7. El usuario nunca debe perder el contexto.
+8. La simplicidad de la interfaz nunca debe comprometer una arquitectura escalable.
+9. Construir primero un producto que yo quiera usar todos los días.
+10. Cuando el producto esté validado, convertirlo en un SaaS para otras personas.
+
+

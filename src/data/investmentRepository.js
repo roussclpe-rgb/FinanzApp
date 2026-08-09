@@ -1,0 +1,2 @@
+import { requestAsPromise, STORES, withStore } from './financeDb.js'
+export const InvestmentRepository = { list: () => withStore(STORES.investments, 'readonly', (store) => requestAsPromise(store.getAll(), 'No se pudieron leer las inversiones.')), listRecoveries: () => withStore(STORES.investmentRecoveries, 'readonly', (store) => requestAsPromise(store.getAll(), 'No se pudieron leer las recuperaciones.')) }

@@ -1,0 +1,2 @@
+import { requestAsPromise, STORES, withStore } from './financeDb.js'
+export const PersonSettlementRepository = { list: () => withStore(STORES.settlements, 'readonly', (store) => requestAsPromise(store.getAll(), 'No se pudieron leer las liquidaciones.')), create: (entry) => withStore(STORES.settlements, 'readwrite', (store) => requestAsPromise(store.add(entry), 'No se pudo registrar la liquidación.')), update: (entry) => withStore(STORES.settlements, 'readwrite', (store) => requestAsPromise(store.put(entry), 'No se pudo actualizar la liquidación.')) }
